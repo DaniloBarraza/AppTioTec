@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.apptiotec.red.PreguntaDto
 import com.example.apptiotec.red.PreguntaRepository
 import com.example.apptiotec.red.ResultadoDto
+import com.example.apptiotec.red.SinPregunta
 import kotlinx.coroutines.launch
 
 // Todo lo que la pantalla necesita saber para dibujar la pregunta.
@@ -17,7 +18,8 @@ data class EstadoPregunta(
     val pregunta: PreguntaDto? = null,
     val seleccion: Int? = null,
     val resultado: ResultadoDto? = null,
-    val error: String? = null
+    val error: String? = null,
+    val sinPregunta: Boolean = false
 )
 
 class PreguntaViewModel(
@@ -34,7 +36,10 @@ class PreguntaViewModel(
         viewModelScope.launch {
             repositorio.obtener(moduloId)
                 .onSuccess { estado = EstadoPregunta(pregunta = it) }
-                .onFailure { estado = EstadoPregunta(error = it.message) }
+                .onFailure {
+                    estado = if (it is SinPregunta) EstadoPregunta(sinPregunta = true)
+                    else EstadoPregunta(error = it.message)
+                }
         }
     }
 

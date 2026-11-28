@@ -1,10 +1,5 @@
 package com.example.apptiotec.ui.modulo
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.apptiotec.nativo.Vibrador
+import com.example.apptiotec.ui.rememberConRedLocal
 
 // Pregunta que viene de la API. Esta función solo dibuja; la lógica está en PreguntaViewModel.
 @Composable
@@ -47,25 +42,22 @@ fun QuizRemotoPage(
     Spacer(Modifier.height(8.dp))
 
     // Aprobada en una visita anterior: no hace falta pedir nada a la API.
-    if (yaResuelto && estado.resultado == null) {
+    if (yaResuelto && estado.resultado == null && !estado.sinPregunta) {
         AvisoCard("✅ Ya respondiste correctamente esta pregunta.", esError = false)
         return
     }
 
-    // Android 17+ pide permiso para llegar a un servidor de la red local.
-    // Responda lo que responda el usuario, se intenta cargar: si lo negó, se verá el error.
-    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        vm.cargar(moduloId)
-    }
-    val pedirPregunta = {
-        val faltaPermiso = Build.VERSION.SDK_INT >= 37 && ContextCompat.checkSelfPermission(
-            contexto, Manifest.permission.ACCESS_LOCAL_NETWORK
-        ) != PackageManager.PERMISSION_GRANTED
-        if (faltaPermiso) pedirPermiso.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
-        else vm.cargar(moduloId)
-    }
+    val conRedLocal = rememberConRedLocal()
+    val pedirPregunta = { conRedLocal { vm.cargar(moduloId) } }
 
     LaunchedEffect(moduloId) { pedirPregunta() }
+
+    if (estado.sinPregunta) {
+        // No se deja al usuario atascado: la página cuenta como vista.
+        LaunchedEffect(Unit) { onResponder(true) }
+        AvisoCard("ℹ Este módulo no tiene pregunta por ahora. Puedes continuar.", esError = false)
+        return
+    }
 
     val pregunta = estado.pregunta
     if (pregunta == null) {

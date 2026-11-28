@@ -3,6 +3,7 @@ package com.example.apptiotec.red
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -43,10 +44,26 @@ class PreguntaRepositoryTest : StringSpec({
 
     "un error del servidor muestra su código" {
         val api = mockk<ApiPreguntas>()
-        coEvery { api.pregunta(any()) } throws HttpException(Response.error<Any>(404, "".toResponseBody()))
+        coEvery { api.pregunta(any()) } throws HttpException(Response.error<Any>(500, "".toResponseBody()))
 
         val error = PreguntaRepository(api).obtener("otro").exceptionOrNull()
 
-        error?.message.orEmpty() shouldContain "404"
+        error?.message.orEmpty() shouldContain "500"
+    }
+
+    "un módulo sin pregunta se distingue de un error" {
+        val api = mockk<ApiPreguntas>()
+        coEvery { api.pregunta(any()) } throws HttpException(Response.error<Any>(404, "".toResponseBody()))
+
+        PreguntaRepository(api).obtener("respaldos").exceptionOrNull().shouldBeInstanceOf<SinPregunta>()
+    }
+
+    "eliminar llama a la API con el id" {
+        val api = mockk<ApiPreguntas>()
+        coEvery { api.eliminar("p-1") } returns Response.success(Unit)
+
+        PreguntaRepository(api).eliminar("p-1").isSuccess shouldBe true
+
+        coVerify { api.eliminar("p-1") }
     }
 })

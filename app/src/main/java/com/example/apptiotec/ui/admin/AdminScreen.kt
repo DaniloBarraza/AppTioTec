@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
@@ -27,7 +28,7 @@ import com.example.apptiotec.ui.CursoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdminScreen(cursoVm: CursoViewModel, onVolver: () -> Unit) {
+fun AdminScreen(cursoVm: CursoViewModel, onPreguntas: () -> Unit, onVolver: () -> Unit) {
     val resumen by cursoVm.resumenUsuarios.collectAsState()
 
     Scaffold(
@@ -43,6 +44,11 @@ fun AdminScreen(cursoVm: CursoViewModel, onVolver: () -> Unit) {
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item {
+                Button(onClick = onPreguntas, modifier = Modifier.fillMaxWidth()) {
+                    Text("📝 Gestionar preguntas")
+                }
+            }
             item {
                 Text("Usuarios y avance del curso", style = MaterialTheme.typography.titleMedium)
             }

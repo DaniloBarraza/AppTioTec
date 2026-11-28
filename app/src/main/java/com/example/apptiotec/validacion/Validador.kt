@@ -46,6 +46,17 @@ object Validador {
         else -> null
     }
 
+    // --- Panel de preguntas ---
+    fun obligatorio(valor: String): String? =
+        if (valor.isBlank()) "Este campo es obligatorio" else null
+
+    // Debe haber al menos dos alternativas y la marcada como correcta debe tener texto.
+    fun alternativas(opciones: List<String>, correcta: Int): String? = when {
+        opciones.count { it.isNotBlank() } < 2 -> "Escribe al menos 2 alternativas"
+        opciones.getOrNull(correcta).isNullOrBlank() -> "La alternativa marcada como correcta está vacía"
+        else -> null
+    }
+
     // Fortaleza de la contraseña de 0 a 4 (para la barra de color).
     fun fortaleza(clave: String): Int {
         var puntos = 0

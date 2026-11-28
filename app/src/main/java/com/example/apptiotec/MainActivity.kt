@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.apptiotec.curso.CursoContenido
 import com.example.apptiotec.ui.CursoViewModel
+import com.example.apptiotec.ui.admin.AdminPreguntasScreen
 import com.example.apptiotec.ui.admin.AdminScreen
 import com.example.apptiotec.ui.home.HomeScreen
 import com.example.apptiotec.ui.login.LoginScreen
@@ -69,10 +70,22 @@ class MainActivity : ComponentActivity() {
                         ResultadosScreen(cursoVm = cursoVm, onVolver = { navController.popBackStack() })
                     }
 
+                    composable("preguntas") {
+                        if (cursoVm.esAdmin) {
+                            AdminPreguntasScreen(onVolver = { navController.popBackStack() })
+                        } else {
+                            LaunchedEffect(Unit) { navController.popBackStack() }
+                        }
+                    }
+
                     composable("admin") {
                         // Protección por perfil: si no es admin, se devuelve atrás.
                         if (cursoVm.esAdmin) {
-                            AdminScreen(cursoVm = cursoVm, onVolver = { navController.popBackStack() })
+                            AdminScreen(
+                                cursoVm = cursoVm,
+                                onPreguntas = { navController.navigate("preguntas") },
+                                onVolver = { navController.popBackStack() }
+                            )
                         } else {
                             LaunchedEffect(Unit) { navController.popBackStack() }
                         }
