@@ -4,8 +4,8 @@ MVP Android (DSY1105 · Desarrollo de Aplicaciones Móviles, Duoc UC) que enseñ
 
 ## Integrantes
 
-- _Nombre Apellido 1_
-- _Nombre Apellido 2_
+- Danilo Barraza
+- Gustavo Silva
 
 ## Funcionalidades
 
@@ -16,7 +16,7 @@ MVP Android (DSY1105 · Desarrollo de Aplicaciones Móviles, Duoc UC) que enseñ
 - **Consumo de API REST**: una pregunta por módulo llega desde un backend Spring Boot y cada respuesta se envía y queda registrada.
 - **Formulario validado** (módulo Autenticación): validación por campo con íconos, mensajes de error y barra de fortaleza de contraseña.
 - **Resultados**: nivel de riesgo por módulo, recomendaciones y checklist de actividades pendientes.
-- **Panel de administración** (solo perfil admin): avance de cada usuario y reinicio de progreso.
+- **Panel de administración** (solo perfil admin): avance de cada usuario, reinicio de progreso y gestión de las preguntas (agregar, editar y borrar en el servidor).
 - **Recursos nativos**: notificaciones (recordatorios programados y aviso al completar un módulo) y vibración al fallar.
 - **Animaciones**: transición entre slides, barras de progreso, aparición de mensajes y fortaleza de contraseña.
 
