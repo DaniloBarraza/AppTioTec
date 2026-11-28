@@ -65,6 +65,7 @@ fun ModuloScreen(
     onVolver: () -> Unit
 ) {
     val progreso by cursoVm.progreso.collectAsState()
+    val usuario by cursoVm.usuario.collectAsState()
     val hechas = progreso.filter { it.correcta }.map { it.paginaId }.toSet()
     val scope = rememberCoroutineScope()
     val contexto = LocalContext.current
@@ -144,6 +145,12 @@ fun ModuloScreen(
                         is Pagina.Video -> VideoPage(pagina)
                         is Pagina.Quiz -> QuizPage(
                             pagina = pagina,
+                            yaResuelto = id in hechas,
+                            onResponder = { ok -> cursoVm.registrar(id, ok) }
+                        )
+                        is Pagina.QuizRemoto -> QuizRemotoPage(
+                            moduloId = pagina.moduloId,
+                            usuario = usuario?.username.orEmpty(),
                             yaResuelto = id in hechas,
                             onResponder = { ok -> cursoVm.registrar(id, ok) }
                         )

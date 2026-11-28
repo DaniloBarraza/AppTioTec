@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo para pruebas (debug): permite llamar a la API local por HTTP sin cifrar. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 17+ bloquea la red local (donde está la API de prueba) sin este permiso -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <application android:usesCleartextTraffic="true" />
+</manifest>

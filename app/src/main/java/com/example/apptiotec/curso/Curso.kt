@@ -4,7 +4,7 @@ import com.example.apptiotec.data.Progreso
 
 // ---- Modelo del curso ----
 // "sealed interface" = una lista cerrada de tipos de página posibles.
-// Cada módulo es una lista de páginas, y cada página es una de estas 4 cosas:
+// Cada módulo es una lista de páginas, y cada página es una de estos tipos:
 sealed interface Pagina {
     // Diapositiva de texto
     data class Slide(val titulo: String, val texto: String, val emoji: String) : Pagina
@@ -19,6 +19,9 @@ sealed interface Pagina {
         val correcta: Int,
         val explicacion: String
     ) : Pagina
+
+    // Pregunta que entrega la API; las alternativas y la corrección están en el servidor.
+    data class QuizRemoto(val moduloId: String) : Pagina
 
     // Formulario práctico con campos validados (configurar una cuenta de prueba segura).
     data class Formulario(val titulo: String, val instruccion: String) : Pagina
@@ -84,17 +87,7 @@ object CursoContenido {
                     "Video corto con los pasos para respaldar fotos y archivos.",
                     "https://www.youtube.com/results?search_query=como+hacer+respaldo+de+fotos+y+archivos+en+el+celular"
                 ),
-                Pagina.Quiz(
-                    "¿Cuál es la mejor práctica de respaldo?",
-                    listOf(
-                        "Guardar todo solo en el teléfono",
-                        "Tener copias en la nube y en un disco externo",
-                        "Respaldar una vez al año",
-                        "Enviarme los archivos por correo cada tanto"
-                    ),
-                    1,
-                    "Tener copias en más de un lugar (nube + disco externo) evita perderlo todo por un solo fallo."
-                ),
+                Pagina.QuizRemoto("respaldos"),
                 Pagina.Quiz(
                     "¿Cada cuánto conviene respaldar tus archivos importantes?",
                     listOf("Nunca, no es necesario", "Solo cuando cambio de teléfono", "De forma periódica y automática"),
@@ -136,17 +129,7 @@ object CursoContenido {
                     "Cómo buscar e instalar actualizaciones paso a paso.",
                     "https://www.youtube.com/results?search_query=como+actualizar+android+y+aplicaciones"
                 ),
-                Pagina.Quiz(
-                    "Tu teléfono muestra un aviso de actualización. ¿Qué haces?",
-                    listOf(
-                        "Lo ignoro, así funciona bien",
-                        "Lo instalo cuando tengo Wi-Fi y batería",
-                        "Lo desinstalo",
-                        "Espero un año por si falla"
-                    ),
-                    1,
-                    "Instalarla pronto cierra vulnerabilidades. Mejor con Wi-Fi y batería suficiente."
-                ),
+                Pagina.QuizRemoto("actualizaciones"),
                 Pagina.Quiz(
                     "Las actualizaciones automáticas sirven para...",
                     listOf("Gastar más batería", "Recibir correcciones de seguridad sin olvidarlas", "Borrar mis datos"),
@@ -188,12 +171,7 @@ object CursoContenido {
                     "Aprende a activar la verificación en dos pasos.",
                     "https://www.youtube.com/results?search_query=como+activar+verificacion+en+dos+pasos"
                 ),
-                Pagina.Quiz(
-                    "¿Cuál es la contraseña más segura?",
-                    listOf("123456", "mi_nombre2005", "Tr3n-Azul-Cafe-Luna!84", "password"),
-                    2,
-                    "Es larga, mezcla tipos de caracteres y no usa datos personales."
-                ),
+                Pagina.QuizRemoto("autenticacion"),
                 Pagina.Quiz(
                     "¿Qué es el 2FA?",
                     listOf(
