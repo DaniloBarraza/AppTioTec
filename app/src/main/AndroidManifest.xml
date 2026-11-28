@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Necesario para consumir la API REST -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Recurso nativo 1: notificaciones (desde Android 13 se pide permiso en ejecución) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Recurso nativo 2: vibración (permiso normal, se concede al instalar) -->

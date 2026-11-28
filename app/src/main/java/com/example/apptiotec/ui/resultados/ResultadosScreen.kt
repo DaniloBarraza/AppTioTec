@@ -48,7 +48,8 @@ fun ResultadosScreen(cursoVm: CursoViewModel, onVolver: () -> Unit) {
             items(CursoContenido.modulos) { modulo ->
                 // Solo evaluamos las páginas que se "responden": quiz y ejercicios.
                 val evaluables = modulo.paginas.indices.filter {
-                    modulo.paginas[it] is Pagina.Quiz || modulo.paginas[it] is Pagina.Ejercicio ||
+                    modulo.paginas[it] is Pagina.Quiz || modulo.paginas[it] is Pagina.QuizRemoto ||
+                        modulo.paginas[it] is Pagina.Ejercicio ||
                         modulo.paginas[it] is Pagina.Formulario
                 }
                 val pendientes = evaluables.filter { modulo.idPagina(it) !in hechas }
@@ -78,6 +79,7 @@ fun ResultadosScreen(cursoVm: CursoViewModel, onVolver: () -> Unit) {
                             pendientes.forEach { i ->
                                 val texto = when (val p = modulo.paginas[i]) {
                                     is Pagina.Quiz -> "Repasar: ${p.pregunta}"
+                                    is Pagina.QuizRemoto -> "Responder la pregunta del módulo"
                                     is Pagina.Ejercicio -> "Realizar: ${p.titulo}"
                                     is Pagina.Formulario -> "Completar: ${p.titulo}"
                                     else -> ""
