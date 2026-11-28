@@ -43,6 +43,13 @@ class ValidadorTest {
     }
 
     @Test
+    fun alternativasDeUnaPregunta() {
+        assertNotNull(Validador.alternativas(listOf("a", "", "", ""), 0))
+        assertNotNull(Validador.alternativas(listOf("a", "b", "", ""), 2))
+        assertNull(Validador.alternativas(listOf("a", "b", "", ""), 1))
+    }
+
+    @Test
     fun fortalezaVaDeCeroACuatro() {
         assertEquals(0, Validador.fortaleza(""))
         assertEquals(4, Validador.fortaleza("Tr3n-Azul-Cafe!"))
