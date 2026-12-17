@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.apptiotec.curso.Pagina
 import com.example.apptiotec.nativo.Vibrador
+import com.example.apptiotec.ui.componentes.BarraFortaleza
+import com.example.apptiotec.ui.componentes.CampoValidado
 
 // Formulario práctico del curso: el usuario configura una cuenta de PRUEBA.
 // No se guarda ningún dato (el caso prohíbe datos sensibles): solo se valida el ejercicio.
@@ -46,6 +48,7 @@ fun FormularioPage(
     pagina: Pagina.Formulario,
     yaResuelto: Boolean,
     onCompletado: () -> Unit,
+    soloLectura: Boolean = false,
     vm: FormularioCuentaViewModel = viewModel()
 ) {
     val contexto = LocalContext.current
@@ -105,7 +108,7 @@ fun FormularioPage(
                 Vibrador.vibrar(contexto) // retroalimentación táctil ante el error
             }
         },
-        enabled = !enviado,
+        enabled = !enviado && !soloLectura,
         modifier = Modifier.fillMaxWidth()
     ) { Text(if (enviado) "Cuenta configurada ✔" else "Configurar cuenta") }
 
@@ -121,75 +124,6 @@ fun FormularioPage(
                     "Desliza para continuar.",
                 Modifier.padding(16.dp)
             )
-        }
-    }
-}
-
-// Un campo de texto con ícono a la izquierda, y a la derecha un ícono de estado:
-// ⚠ rojo si hay error, ✔ si el valor es válido. El mensaje aparece bajo el campo.
-@Composable
-private fun CampoValidado(
-    valor: String,
-    onCambio: (String) -> Unit,
-    etiqueta: String,
-    icono: ImageVector,
-    error: String?,
-    teclado: KeyboardType,
-    oculto: Boolean = false
-) {
-    OutlinedTextField(
-        value = valor,
-        onValueChange = onCambio,
-        label = { Text(etiqueta) },
-        singleLine = true,
-        isError = error != null,
-        leadingIcon = { Icon(icono, contentDescription = null) },
-        trailingIcon = {
-            when {
-                error != null -> Icon(
-                    Icons.Default.Warning,
-                    contentDescription = "Error",
-                    tint = MaterialTheme.colorScheme.error
-                )
-                valor.isNotEmpty() -> Icon(
-                    Icons.Default.CheckCircle,
-                    contentDescription = "Válido",
-                    tint = Color(0xFF2E7D32)
-                )
-            }
-        },
-        supportingText = { if (error != null) Text(error) },
-        visualTransformation = if (oculto) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = teclado),
-        modifier = Modifier.fillMaxWidth()
-    )
-}
-
-// Barra animada: cambia de largo y de color según la fortaleza de la contraseña.
-@Composable
-private fun BarraFortaleza(nivel: Int, visible: Boolean) {
-    val progreso by animateFloatAsState(nivel / 4f, label = "fortaleza")
-    val color by animateColorAsState(
-        when (nivel) {
-            0, 1 -> Color(0xFFC62828)
-            2 -> Color(0xFFEF6C00)
-            3 -> Color(0xFF9E9D24)
-            else -> Color(0xFF2E7D32)
-        },
-        label = "colorFortaleza"
-    )
-    val texto = listOf("Muy débil", "Débil", "Regular", "Buena", "Excelente")[nivel]
-
-    AnimatedVisibility(visible = visible) {
-        Column(Modifier.padding(top = 4.dp)) {
-            LinearProgressIndicator(
-                progress = { progreso },
-                color = color,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-            )
-            Text("Fortaleza: $texto", style = MaterialTheme.typography.labelSmall, color = color)
         }
     }
 }

@@ -24,12 +24,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.apptiotec.curso.CursoContenido
+import com.example.apptiotec.rol.rol
 import com.example.apptiotec.ui.CursoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScreen(cursoVm: CursoViewModel, onPreguntas: () -> Unit, onVolver: () -> Unit) {
     val resumen by cursoVm.resumenUsuarios.collectAsState()
+    val rol = cursoVm.rol
 
     Scaffold(
         topBar = {
@@ -44,9 +46,11 @@ fun AdminScreen(cursoVm: CursoViewModel, onPreguntas: () -> Unit, onVolver: () -
             contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                Button(onClick = onPreguntas, modifier = Modifier.fillMaxWidth()) {
-                    Text("📝 Gestionar preguntas")
+            if (rol.puedeGestionarPreguntas) {
+                item {
+                    Button(onClick = onPreguntas, modifier = Modifier.fillMaxWidth()) {
+                        Text("📝 Gestionar preguntas")
+                    }
                 }
             }
             item {
@@ -63,10 +67,12 @@ fun AdminScreen(cursoVm: CursoViewModel, onPreguntas: () -> Unit, onVolver: () -
                         ) {
                             Column {
                                 Text(usuario.username, style = MaterialTheme.typography.titleMedium)
-                                Text("Perfil: ${usuario.perfil}", style = MaterialTheme.typography.bodySmall)
+                                Text("Perfil: ${usuario.rol.nombre}", style = MaterialTheme.typography.bodySmall)
                             }
-                            OutlinedButton(onClick = { cursoVm.reiniciarProgreso(usuario.id) }) {
-                                Text("Reiniciar")
+                            if (rol.puedeReiniciarProgreso) {
+                                OutlinedButton(onClick = { cursoVm.reiniciarProgreso(usuario.id) }) {
+                                    Text("Reiniciar")
+                                }
                             }
                         }
                         LinearProgressIndicator(

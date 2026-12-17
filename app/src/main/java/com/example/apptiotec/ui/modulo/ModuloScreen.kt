@@ -77,7 +77,9 @@ fun ModuloScreen(
     // PagerState = controla el "carrusel" de páginas que se deslizan.
     val pagerState = rememberPagerState(initialPage = paginaInicial, pageCount = { modulo.paginas.size })
     val actual = pagerState.currentPage
-    val paginaActualCompleta = modulo.idPagina(actual) in hechas
+    // Un rol de solo lectura ve el contenido sin responder: puede avanzar libremente.
+    val soloLectura = !cursoVm.rol.puedeResponder
+    val paginaActualCompleta = modulo.idPagina(actual) in hechas || soloLectura
     val esUltima = actual == modulo.paginas.lastIndex
 
     // Las slides y videos cuentan como completadas apenas llegas a ellas.
@@ -135,10 +137,25 @@ fun ModuloScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                 ) {
+                    val esInteractiva = pagina !is Pagina.Slide && pagina !is Pagina.Video
+                    if (soloLectura && esInteractiva) {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
+                        ) {
+                            Text(
+                                "👁 Tu perfil es de solo lectura: puedes ver esta actividad, pero no responderla.",
+                                Modifier.padding(16.dp)
+                            )
+                        }
+                    }
                     when (pagina) {
                         is Pagina.Formulario -> FormularioPage(
                             pagina = pagina,
                             yaResuelto = id in hechas,
+                            soloLectura = soloLectura,
                             onCompletado = { cursoVm.registrar(id) }
                         )
                         is Pagina.Slide -> SlidePage(pagina)
@@ -146,17 +163,20 @@ fun ModuloScreen(
                         is Pagina.Quiz -> QuizPage(
                             pagina = pagina,
                             yaResuelto = id in hechas,
+                            soloLectura = soloLectura,
                             onResponder = { ok -> cursoVm.registrar(id, ok) }
                         )
                         is Pagina.QuizRemoto -> QuizRemotoPage(
                             moduloId = pagina.moduloId,
                             usuario = usuario?.username.orEmpty(),
                             yaResuelto = id in hechas,
+                            soloLectura = soloLectura,
                             onResponder = { ok -> cursoVm.registrar(id, ok) }
                         )
                         is Pagina.Ejercicio -> EjercicioPage(
                             pagina = pagina,
                             yaResuelto = id in hechas,
+                            soloLectura = soloLectura,
                             onCompletado = { cursoVm.registrar(id) }
                         )
                     }
@@ -237,6 +257,7 @@ private fun VideoPage(pagina: Pagina.Video) {
 private fun QuizPage(
     pagina: Pagina.Quiz,
     yaResuelto: Boolean,
+    soloLectura: Boolean,
     onResponder: (Boolean) -> Unit
 ) {
     val contexto = LocalContext.current
@@ -256,7 +277,7 @@ private fun QuizPage(
                 .fillMaxWidth()
                 .selectable(
                     selected = seleccion == i,
-                    enabled = !acerto, // al acertar se bloquea
+                    enabled = !acerto && !soloLectura, // al acertar se bloquea
                     role = Role.RadioButton,
                     onClick = {
                         seleccion = i
@@ -297,6 +318,7 @@ private fun QuizPage(
 private fun EjercicioPage(
     pagina: Pagina.Ejercicio,
     yaResuelto: Boolean,
+    soloLectura: Boolean,
     onCompletado: () -> Unit
 ) {
     // Lista de estados: un Boolean por cada paso (marcado / sin marcar).
@@ -314,6 +336,7 @@ private fun EjercicioPage(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = marcados[i],
+                enabled = !soloLectura,
                 onCheckedChange = { valor ->
                     marcados[i] = valor
                     // Cuando todos los pasos quedan marcados, se guarda el progreso.
