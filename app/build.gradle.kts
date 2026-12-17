@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    jacoco
 }
 
 android {
@@ -21,6 +22,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             optimization {
                 enable = true
@@ -71,4 +75,26 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+// Cobertura de la lógica (ViewModel, repositorios, roles, validación y curso).
+// Se excluyen pantallas Compose, Room generado y recursos nativos.
+// Uso: ./gradlew informeCobertura   ->  app/build/reports/cobertura/index.html
+tasks.register<JacocoReport>("informeCobertura") {
+    dependsOn("testDebugUnitTest")
+    val clases = fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+        include(
+            "**/rol/**", "**/validacion/**", "**/curso/**", "**/red/**",
+            "**/data/UsuarioRepository*", "**/ui/*ViewModel*", "**/ui/*/*ViewModel*",
+        )
+        exclude("**/*Screen*", "**/*Page*", "**/ComposableSingletons*", "**/red/Api*")
+    }
+    classDirectories.setFrom(clases)
+    sourceDirectories.setFrom(layout.projectDirectory.dir("src/main/java"))
+    executionData.setFrom(fileTree(layout.buildDirectory) { include("**/*.exec", "**/*.ec") })
+    reports {
+        html.required = true
+        xml.required = true
+        html.outputLocation = layout.buildDirectory.dir("reports/cobertura")
+        xml.outputLocation = layout.buildDirectory.file("reports/cobertura/cobertura.xml")
+    }
 }

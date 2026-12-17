@@ -7,6 +7,8 @@ import com.example.apptiotec.data.AppDatabase
 import com.example.apptiotec.data.ConteoUsuario
 import com.example.apptiotec.data.Progreso
 import com.example.apptiotec.data.Usuario
+import com.example.apptiotec.rol.Rol
+import com.example.apptiotec.rol.rol
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -44,10 +46,17 @@ class CursoViewModel(application: Application) : AndroidViewModel(application) {
         usuarios.map { u -> u to (conteos.firstOrNull { it.usuarioId == u.id }?.completadas ?: 0) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val esAdmin: Boolean get() = _usuario.value?.perfil == "admin"
+    // Rol del usuario actual. Las pantallas preguntan por permisos (rol.puedeVerPanel, etc.).
+    // Sin sesión se asume el rol con menos permisos.
+    val rol: Rol get() = _usuario.value?.rol ?: Rol.Visualizador
 
     fun iniciarSesion(usuario: Usuario) {
         _usuario.value = usuario
+    }
+
+    // Tras editar el perfil: la sesión sigue abierta, pero con los datos nuevos del mismo usuario.
+    fun actualizarSesion(usuario: Usuario) {
+        if (_usuario.value?.id == usuario.id) _usuario.value = usuario
     }
 
     fun cerrarSesion() {
@@ -55,15 +64,18 @@ class CursoViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Guarda en la BD que el usuario pasó por una página (o respondió un quiz bien/mal).
+    // Los roles de solo lectura no guardan avance.
     fun registrar(paginaId: String, correcta: Boolean = true) {
         val u = _usuario.value ?: return
+        if (!rol.puedeResponder) return
         viewModelScope.launch {
             progresoDao.guardar(Progreso(u.id, paginaId, correcta))
         }
     }
 
-    // Solo para el admin: borra el avance de un usuario.
+    // Solo para quien tenga el permiso (admin): borra el avance de un usuario.
     fun reiniciarProgreso(usuarioId: Int) {
+        if (!rol.puedeReiniciarProgreso) return
         viewModelScope.launch { progresoDao.reiniciar(usuarioId) }
     }
 }

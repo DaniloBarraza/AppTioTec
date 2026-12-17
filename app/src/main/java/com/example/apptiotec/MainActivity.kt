@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,6 +18,9 @@ import com.example.apptiotec.ui.admin.AdminScreen
 import com.example.apptiotec.ui.home.HomeScreen
 import com.example.apptiotec.ui.login.LoginScreen
 import com.example.apptiotec.ui.modulo.ModuloScreen
+import com.example.apptiotec.ui.perfil.PerfilScreen
+import com.example.apptiotec.ui.recuperar.RecuperarScreen
+import com.example.apptiotec.ui.registro.RegistroScreen
 import com.example.apptiotec.ui.resultados.ResultadosScreen
 import com.example.apptiotec.ui.theme.AppTioTecTheme
 
@@ -34,11 +39,29 @@ class MainActivity : ComponentActivity() {
                 NavHost(navController = navController, startDestination = "login") {
 
                     composable("login") {
-                        LoginScreen(onLoginExitoso = { usuario ->
-                            cursoVm.iniciarSesion(usuario)
-                            // popUpTo: borra el login del historial para que "atrás" no vuelva a él.
-                            navController.navigate("home") { popUpTo("login") { inclusive = true } }
-                        })
+                        LoginScreen(
+                            onLoginExitoso = { usuario ->
+                                cursoVm.iniciarSesion(usuario)
+                                // popUpTo: borra el login del historial para que "atrás" no vuelva a él.
+                                navController.navigate("home") { popUpTo("login") { inclusive = true } }
+                            },
+                            onCrearCuenta = { navController.navigate("registro") },
+                            onRecuperarClave = { navController.navigate("recuperar") }
+                        )
+                    }
+
+                    composable("recuperar") {
+                        RecuperarScreen(
+                            onClaveCambiada = { navController.popBackStack() }, // vuelve al login
+                            onVolver = { navController.popBackStack() }
+                        )
+                    }
+
+                    composable("registro") {
+                        RegistroScreen(
+                            onCuentaCreada = { navController.popBackStack() }, // vuelve al login
+                            onVolver = { navController.popBackStack() }
+                        )
                     }
 
                     composable("home") {
@@ -46,6 +69,7 @@ class MainActivity : ComponentActivity() {
                             cursoVm = cursoVm,
                             onAbrirModulo = { id -> navController.navigate("modulo/$id") },
                             onResultados = { navController.navigate("resultados") },
+                            onPerfil = { navController.navigate("perfil") },
                             onAdmin = { navController.navigate("admin") },
                             onCerrarSesion = {
                                 cursoVm.cerrarSesion()
@@ -70,8 +94,24 @@ class MainActivity : ComponentActivity() {
                         ResultadosScreen(cursoVm = cursoVm, onVolver = { navController.popBackStack() })
                     }
 
+                    composable("perfil") {
+                        // Solo con sesión iniciada: si no hay usuario, se devuelve atrás.
+                        val usuario by cursoVm.usuario.collectAsState()
+                        val actual = usuario
+                        if (actual != null) {
+                            PerfilScreen(
+                                usuario = actual,
+                                onPerfilActualizado = { cursoVm.actualizarSesion(it) },
+                                onVolver = { navController.popBackStack() }
+                            )
+                        } else {
+                            LaunchedEffect(Unit) { navController.popBackStack() }
+                        }
+                    }
+
                     composable("preguntas") {
-                        if (cursoVm.esAdmin) {
+                        // Protección por rol: solo quien puede gestionar preguntas.
+                        if (cursoVm.rol.puedeGestionarPreguntas) {
                             AdminPreguntasScreen(onVolver = { navController.popBackStack() })
                         } else {
                             LaunchedEffect(Unit) { navController.popBackStack() }
@@ -79,8 +119,8 @@ class MainActivity : ComponentActivity() {
                     }
 
                     composable("admin") {
-                        // Protección por perfil: si no es admin, se devuelve atrás.
-                        if (cursoVm.esAdmin) {
+                        // Protección por rol: si no puede ver el panel, se devuelve atrás.
+                        if (cursoVm.rol.puedeVerPanel) {
                             AdminScreen(
                                 cursoVm = cursoVm,
                                 onPreguntas = { navController.navigate("preguntas") },

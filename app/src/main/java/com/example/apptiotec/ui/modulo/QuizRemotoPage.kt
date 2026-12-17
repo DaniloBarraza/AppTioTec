@@ -32,7 +32,8 @@ fun QuizRemotoPage(
     moduloId: String,
     usuario: String,
     yaResuelto: Boolean,
-    onResponder: (Boolean) -> Unit
+    onResponder: (Boolean) -> Unit,
+    soloLectura: Boolean = false
 ) {
     val vm: PreguntaViewModel = viewModel(key = "pregunta_$moduloId")
     val estado = vm.estado
@@ -90,7 +91,7 @@ fun QuizRemotoPage(
                 .fillMaxWidth()
                 .selectable(
                     selected = estado.seleccion == i,
-                    enabled = !estado.enviando && !acerto,
+                    enabled = !estado.enviando && !acerto && !soloLectura,
                     role = Role.RadioButton,
                     onClick = { enviar(i) }
                 )
