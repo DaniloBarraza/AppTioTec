@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -21,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,8 @@ import com.example.apptiotec.nativo.Vibrador
 @Composable
 fun LoginScreen(
     onLoginExitoso: (Usuario) -> Unit,
+    onCrearCuenta: () -> Unit,
+    onRecuperarClave: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel() // Compose crea/recupera el ViewModel
 ) {
@@ -46,6 +51,7 @@ fun LoginScreen(
         modifier = modifier
             .fillMaxSize()
             .systemBarsPadding() // evita quedar bajo la barra de estado
+            .verticalScroll(rememberScrollState()) // en pantallas chicas se puede desplazar
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -108,6 +114,10 @@ fun LoginScreen(
         ) {
             if (viewModel.cargando) CircularProgressIndicator(Modifier.height(20.dp)) else Text("Ingresar")
         }
+
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onRecuperarClave) { Text("¿Olvidaste tu contraseña?") }
+        TextButton(onClick = onCrearCuenta) { Text("¿No tienes cuenta? Crear cuenta") }
     }
 }
 

@@ -46,6 +46,25 @@ object Validador {
         else -> null
     }
 
+    // --- Cuentas: registro, recuperación y perfil ---
+    private val REGEX_USUARIO = Regex("^[A-Za-z0-9._-]+$")
+
+    // Usuario de una cuenta nueva: las reglas del login más un conjunto de caracteres permitido.
+    fun usuarioNuevo(valor: String): String? = usuario(valor)
+        ?: if (!REGEX_USUARIO.matches(valor.trim())) "Solo letras, números, punto, guion y guion bajo" else null
+
+    fun nombre(valor: String): String? = when {
+        valor.isBlank() -> "El nombre es obligatorio"
+        valor.trim().length < 2 -> "Debe tener al menos 2 caracteres"
+        else -> null
+    }
+
+    fun respuestaSeguridad(valor: String): String? = when {
+        valor.isBlank() -> "La respuesta es obligatoria"
+        valor.trim().length < 3 -> "Debe tener al menos 3 caracteres"
+        else -> null
+    }
+
     // --- Panel de preguntas ---
     fun obligatorio(valor: String): String? =
         if (valor.isBlank()) "Este campo es obligatorio" else null
